@@ -26,12 +26,15 @@ body {
   box-shadow: 0 30px 80px rgba(15, 23, 42, 0.45);
 }
 
-.skew-panel {
-  transform: skewY(-4deg);
-}
-
-.content-reset {
-  transform: skewY(4deg);
+/* Responsive Skew: Only apply on larger screens to avoid mobile layout issues */
+@media (min-width: 1024px) {
+  .skew-panel {
+    transform: skewY(-4deg);
+  }
+  
+  .content-reset {
+    transform: skewY(4deg);
+  }
 }
 
 .card-surface {
@@ -49,4 +52,23 @@ body {
 .button-surface {
   background: rgba(59, 130, 246, 0.18);
   border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+/* Custom Scrollbar for Horizontal Board */
+.board-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.board-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 10px;
+}
+
+.board-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+}
+
+.board-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.3);
 }
