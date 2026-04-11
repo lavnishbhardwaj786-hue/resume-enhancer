@@ -13,24 +13,29 @@ export interface ParsedJD {
 
 const getOpenAIClient = (): OpenAI | null => {
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey || apiKey.startsWith('your_')) return null;
+  if (!apiKey || apiKey.startsWith('your_') || apiKey.trim() === '') return null;
   return new OpenAI({ apiKey });
 };
 
 const getGeminiClient = (): GoogleGenerativeAI | null => {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey || apiKey.trim() === '') {
+    console.log('GEMINI_API_KEY is not set in environment variables.');
+    return null;
+  }
+  console.log('GEMINI_API_KEY found, initializing Gemini client...');
   return new GoogleGenerativeAI(apiKey);
 };
 
 const getMockParsedJD = (jdText: string): ParsedJD => {
+  console.log('Falling back to mock data parser...');
   const cleanedText = jdText.replace(/\s+/g, ' ').trim();
   const firstSentence = cleanedText.split(/[\.\n]/)[0] || '';
   const titleMatch = firstSentence.match(/(Senior|Junior|Lead|Principal)?\s*([A-Za-z ]+?)(?: Engineer| Developer| Manager| Specialist| Analyst)/i);
   const role = titleMatch?.[0]?.trim() || 'Software Engineer';
 
   return {
-    company: 'Target Company',
+    company: 'Target Company (Mock)',
     role,
     location: 'Remote',
     seniority: titleMatch?.[1]?.trim() || 'Mid',
@@ -67,22 +72,27 @@ export const parseJD = async (jdText: string): Promise<ParsedJD> => {
     // Try Gemini first (Free Tier)
     const gemini = getGeminiClient();
     if (gemini) {
-      console.log('Using Gemini API...');
+      console.log('Attempting to use Gemini API (gemini-1.5-flash)...');
       const model = gemini.getGenerativeModel({ model: "gemini-1.5-flash" });
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
       
+      console.log('Gemini raw response received.');
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]) as ParsedJD;
+        const parsed = JSON.parse(jsonMatch[0]) as ParsedJD;
+        console.log('Gemini parsing successful for company:', parsed.company);
+        return parsed;
+      } else {
+        console.error('Gemini returned text but no JSON found:', text);
       }
     }
 
     // Fallback to OpenAI
     const openai = getOpenAIClient();
     if (openai) {
-      console.log('Using OpenAI API...');
+      console.log('Attempting to use OpenAI API (gpt-3.5-turbo)...');
       const response = await openai.chat.completions.create({
         model: 'gpt-3.5-turbo',
         messages: [{ role: 'user', content: prompt }],
@@ -93,14 +103,16 @@ export const parseJD = async (jdText: string): Promise<ParsedJD> => {
       const content = response.choices?.[0]?.message?.content?.trim();
       if (content) {
         const jsonString = content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1);
-        return JSON.parse(jsonString) as ParsedJD;
+        const parsed = JSON.parse(jsonString) as ParsedJD;
+        console.log('OpenAI parsing successful for company:', parsed.company);
+        return parsed;
       }
     }
 
     console.warn('No AI API key provided or AI failed. Using mock data.');
     return getMockParsedJD(jdText);
-  } catch (error) {
-    console.error('AI Parsing Error:', error);
+  } catch (error: any) {
+    console.error('AI Parsing Error:', error.message || error);
     return getMockParsedJD(jdText);
   }
 };
