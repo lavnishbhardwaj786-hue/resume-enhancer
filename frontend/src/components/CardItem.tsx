@@ -10,44 +10,61 @@ interface Props {
 function CardItem({ card, index, onClick }: Props) {
   return (
     <Draggable draggableId={card._id} index={index}>
-      {(provided) => (
+      {(provided, snapshot) => (
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
           onClick={() => onClick(card)}
-          className='relative overflow-hidden rounded-[1.75rem] border border-slate-700 bg-slate-950/95 shadow-[0_24px_64px_rgba(15,23,42,0.4)] mb-4 cursor-pointer transition-transform duration-200 hover:-translate-y-1'
+          className={`relative overflow-hidden rounded-[1.5rem] border border-slate-700/60 bg-slate-900/90 shadow-lg cursor-pointer transition-all duration-200 hover:border-sky-500/40 hover:shadow-sky-500/10 ${
+            snapshot.isDragging ? 'scale-105 rotate-2 shadow-2xl border-sky-500/60 z-50' : 'hover:-translate-y-1'
+          }`}
         >
-          <div className='absolute inset-x-0 -top-6 h-16 bg-gradient-to-r from-sky-500/20 via-slate-900/0 to-violet-500/20 skew-y-3' />
-          <div className='relative p-5'>
-            <h3 className='font-semibold text-slate-100 truncate'>
-              {card.company || 'Unknown Company'}
-            </h3>
-            <p className='text-sm text-slate-400 truncate mb-3'>
+          {/* Decorative Gradient Strip */}
+          <div className='absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-sky-500 to-violet-500 opacity-60' />
+          
+          <div className='p-4 pl-5'>
+            <div className='flex justify-between items-start mb-1'>
+              <h3 className='font-bold text-slate-100 truncate text-sm md:text-base'>
+                {card.company || 'Unknown Company'}
+              </h3>
+              <span className='text-[10px] text-slate-500 font-medium'>
+                {new Date(card.dateApplied).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+              </span>
+            </div>
+            
+            <p className='text-xs md:text-sm text-slate-400 truncate mb-3 font-medium'>
               {card.role || 'Unknown Role'}
             </p>
 
             {card.requiredSkills.length > 0 && (
-              <div className='flex flex-wrap gap-2 mb-3'>
-                {card.requiredSkills.slice(0, 3).map((skill, i) => (
+              <div className='flex flex-wrap gap-1.5 mb-3'>
+                {card.requiredSkills.slice(0, 2).map((skill, i) => (
                   <span
                     key={i}
-                    className='rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-[11px] uppercase tracking-[0.12em] text-sky-100'
+                    className='rounded-md border border-slate-700/50 bg-slate-800/50 px-2 py-0.5 text-[10px] font-semibold text-sky-300/90'
                   >
                     {skill}
                   </span>
                 ))}
-                {card.requiredSkills.length > 3 && (
-                  <span className='text-[11px] text-slate-500'>
-                    +{card.requiredSkills.length - 3} more
+                {card.requiredSkills.length > 2 && (
+                  <span className='text-[10px] text-slate-500 font-bold self-center'>
+                    +{card.requiredSkills.length - 2}
                   </span>
                 )}
               </div>
             )}
 
-            <div className='flex justify-between items-center text-[11px] uppercase tracking-[0.16em] text-slate-500'>
-              <span>{card.status}</span>
-              <span>{new Date(card.dateApplied).toLocaleDateString()}</span>
+            <div className='flex items-center gap-2'>
+              <div className='h-1 flex-1 bg-slate-800 rounded-full overflow-hidden'>
+                <div 
+                  className='h-full bg-gradient-to-r from-sky-500 to-violet-500' 
+                  style={{ width: card.status === 'Offer' ? '100%' : card.status === 'Rejected' ? '100%' : '40%' }}
+                />
+              </div>
+              <span className='text-[9px] uppercase tracking-widest font-black text-slate-500'>
+                {card.status}
+              </span>
             </div>
           </div>
         </div>
