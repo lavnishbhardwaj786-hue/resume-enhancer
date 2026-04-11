@@ -72,13 +72,13 @@ export const parseJD = async (jdText: string): Promise<ParsedJD> => {
     // Try Gemini first (Free Tier)
     const gemini = getGeminiClient();
     if (gemini) {
-      console.log('Attempting to use Gemini API (gemini-1.5-flash)...');
+      console.log('Attempting to use Gemini API (gemini-flash-latest)...');
       let model;
       try {
-        model = gemini.getGenerativeModel({ model: "gemini-1.5-flash" });
+        model = gemini.getGenerativeModel({ model: "gemini-flash-latest" });
       } catch (e) {
-        console.log('gemini-1.5-flash failed, trying gemini-pro...');
-        model = gemini.getGenerativeModel({ model: "gemini-pro" });
+        console.log('gemini-flash-latest failed, trying gemini-pro-latest...');
+        model = gemini.getGenerativeModel({ model: "gemini-pro-latest" });
       }
       const result = await model.generateContent(prompt);
       const response = await result.response;
